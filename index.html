@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIVEK'S BILINGUAL AI STUDY & EXAM COACH</title>
+    <style>
+        @import url('https://googleapis.com');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background: #070b14; color: #f8fafc; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+        .app-box {
+            width: 100%; max-width: 680px; background: #111827;
+            border: 1px solid #1e293b; border-radius: 16px; padding: 26px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #1f2937; padding-bottom: 14px; margin-bottom: 18px;
+        }
+        .header h1 { font-size: 1.25rem; color: #38bdf8; }
+        .lang-btn {
+            background: #1e293b; color: #facc15; border: 1px solid #facc15;
+            padding: 6px 14px; border-radius: 20px; font-weight: 700; cursor: pointer;
+        }
+        .stats-bar {
+            display: flex; justify-content: space-between; background: #0f172a;
+            padding: 10px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 0.9rem;
+        }
+        .q-card {
+            background: #0f172a; padding: 20px; border-radius: 12px;
+            border-left: 4px solid #38bdf8; margin-bottom: 18px;
+        }
+        .subject-tag {
+            display: inline-block; background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8; padding: 3px 10px; border-radius: 12px;
+            font-size: 0.78rem; font-weight: 600; margin-bottom: 8px;
+        }
+        .q-text { font-size: 1.08rem; font-weight: 600; line-height: 1.5; }
+        .options { display: grid; gap: 10px; margin-top: 15px; }
+        .opt-btn {
+            text-align: left; padding: 12px 16px; background: #1e293b;
+            border: 1px solid #334155; color: #f8fafc; border-radius: 10px;
+            cursor: pointer; font-size: 0.95rem; transition: 0.2s;
+        }
+        .opt-btn:hover { border-color: #38bdf8; background: #263349; }
+        .opt-btn.correct { background: #14532d; border-color: #22c55e; color: #bbf7d0; }
+        .opt-btn.wrong { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+        .result-panel {
+            text-align: center; padding: 20px; background: #0f172a;
+            border-radius: 12px; display: none;
+        }
+        .ai-advice {
+            margin-top: 14px; padding: 14px; background: rgba(139, 92, 246, 0.12);
+            border: 1px solid #8b5cf6; border-radius: 10px; font-size: 0.9rem; text-align: left;
+        }
+        .restart-btn {
+            margin-top: 16px; padding: 12px 24px; background: #38bdf8; color: #070b14;
+            border: none; border-radius: 8px; font-weight: 700; cursor: pointer;
+        }<body>
+    <div class="app-box">
+        <div class="header">
+            <h1>🧠 VIVEK'S BILINGUAL AI EXAM COACH</h1>
+            <button class="lang-btn" onclick="toggleLang()" id="langBtn">🌐 हिंदी में बदलें</button>
+        </div>
+
+        <div id="quizArea">
+            <div class="stats-bar">
+                <span>📌 Question: <b id="qNum">1/5</b></span>
+                <span>⏱️ Time Left: <b id="timer" style="color:#facc15;">30s</b></span>
+                <span>🏆 Score: <b id="score" style="color:#22c55e;">0</b></span>
+            </div>
+
+            <div class="q-card">
+                <span class="subject-tag" id="subTag">Subject</span>
+                <div class="q-text" id="qText">Loading question...</div>
+                <div class="options" id="optBox"></div>
+            </div>
+        </div>
+
+        <div class="result-panel" id="resultPanel">
+            <h2 style="color:#22c55e; margin-bottom:8px;">🎉 Exam Completed!</h2>
+            <p style="font-size:1.1rem;">Final Score: <b id="finalScore">0 / 5</b></p>
+            <div class="ai-advice" id="aiAdvice"></div>
+            <button class="restart-btn" onclick="restartQuiz()">🔄 Start New Test</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                sub: "Science (Class 9)",
+                en: "What is the SI unit of Force?",
+                hi: "बल (Force) का SI मात्रक क्या होता है?",
+                optsEn: ["Joule", "Newton", "Watt", "Pascal"],
+                optsHi: ["जूल (Joule)", "न्यूटन (Newton)", "वाट (Watt)", "पास्कल (Pascal)"],
+                ans: 1
+            },
+            {
+                sub: "Mathematics (Class 9)",
+                en: "If x + 5 = 12, what is the value of 2x?",
+                hi: "यदि x + 5 = 12 है, तो 2x का मान क्या होगा?",
+                optsEn: ["7", "14", "10", "17"],
+                optsHi: ["7", "14", "10", "17"],
+                ans: 1
+            },
+            {
+                sub: "AI & Python",
+                en: "Which mode in Python open() adds new text without deleting old data?",
+                hi: "Python के open() में कौन सा मोड पुराने डेटा को मिटाए बिना नया डेटा जोड़ता है?",
+                optsEn: ["'r' (Read)", "'w' (Write)", "'a' (Append)", "'x' (Create)"],
+                optsHi: ["'r' (Read)", "'w' (Write)", "'a' (Append)", "'x' (Create)"],
+                ans: 2
+            },
+            {
+                sub: "Science (Biology)",
+                en: "Which organelle is known as the Powerhouse of the Cell?",
+                hi: "कोशिका का 'पावरहाउस' (ऊर्जा गृह) किसे कहा जाता है?",
+                optsEn: ["Nucleus", "Ribosome", "Mitochondria", "Golgi Body"],
+                optsHi: ["केंद्रक (Nucleus)", "राइबोसोम", "माइटोकॉन्ड्रिया (Mitochondria)", "गॉल्जीकाय"],
+                ans: 2
+            },
+            {
+                sub: "Web Development",
+                en: "Which tag is used to write JavaScript inside an HTML file?",
+                hi: "HTML फाइल के अंदर JavaScript लिखने के लिए किस टैग का उपयोग होता है?",
+                optsEn: ["<style>", "<script>", "<js>", "<code>"],
+                optsHi: ["<style>", "<script>", "<js>", "<code>"],
+                ans: 1
+            }
+        ];
+
+        let idx = 0, score = 0, lang = "en", timeLeft = 30, timerId;
+        let weakSubjects = [];
+
+        function loadQuestion() {
+            clearInterval(timerId);
+            timeLeft = 30;
+            document.getElementById("timer").textContent = timeLeft + "s";
+            timerId = setInterval(() => {
+                timeLeft--;
+                document.getElementById("timer").textContent = timeLeft + "s";
+                if (timeLeft <= 0) { clearInterval(timerId); nextStep(false); }
+            }, 1000);
+
+            const q = questions[idx];
+            document.getElementById("qNum").textContent = `${idx + 1}/${questions.length}`;
+            document.getElementById("subTag").textContent = q.sub;
+            document.getElementById("qText").textContent = lang === "en" ? q.en : q.hi;
+
+            const box = document.getElementById("optBox");
+            box.innerHTML = "";
+            const list = lang === "en" ? q.optsEn : q.optsHi;
+            list.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.className = "opt-btn";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(i, btn);
+                box.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(chosen, btn) {
+            clearInterval(timerId);
+            const q = questions[idx];
+            const allBtns = document.querySelectorAll(".opt-btn");
+            allBtns.forEach(b => b.disabled = true);
+
+            if (chosen === q.ans) {
+                btn.classList.add("correct");
+                score++;
+                document.getElementById("score").textContent = score;
+                setTimeout(() => nextStep(true), 900);
+            } else {
+                btn.classList.add("wrong");
+                allBtns[q.ans].classList.add("correct");
+                weakSubjects.push(q.sub);
+                setTimeout(() => nextStep(false), 1100);
+            }
+        }
+
+        function nextStep() {
+            idx++;
+            if (idx < questions.length) loadQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById("quizArea").style.display = "none";
+            document.getElementById("resultPanel").style.display = "block";
+            document.getElementById("finalScore").textContent = `${score} / ${questions.length}`;
+
+            const advice = weakSubjects.length === 0
+                ? "🌟 शानदार विवेक! आपने सभी विषयों में 100% सही उत्तर दिए हैं। आप बोर्ड एग्जाम और कोडिंग दोनों के लिए तैयार हैं!"
+                : `🤖 AI Coach सुझाव: आपको इन विषयों में थोड़ा और रिवीजन करना चाहिए — <b>${[...new Set(weakSubjects)].join(", ")}</b>। रोज़ 20 मिनट प्रैक्टिस करें!`;
+            document.getElementById("aiAdvice").innerHTML = advice;
+        }
+
+        function toggleLang() {
+            lang = lang === "en" ? "hi" : "en";
+            document.getElementById("langBtn").textContent = lang === "en" ? "🌐 हिंदी में बदलें" : "🌐 Switch to English";
+            loadQuestion();
+        }
+
+        function restartQuiz() {
+            idx = 0; score = 0; weakSubjects = [];
+            document.getElementById("score").textContent = "0";
+            document.getElementById("quizArea").style.display = "block";
+            document.getElementById("resultPanel").style.display = "none";
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
+    </style>
+</head>
